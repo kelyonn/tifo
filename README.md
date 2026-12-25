@@ -37,7 +37,7 @@
 
 A tifo is the giant picture fans make in a stadium by all holding up a card at once. This one is run by a program you can read.
 
-Each day has its own picture. Some start moving once they're up. Click the crowd to start a wave.
+The date draws the picture: the scene, the light, the colours and the layout all come from the day number, so no two days match. Every tenth day, until June 2027, is one of eighteen made by hand. Once a picture is up it starts to move. Click the crowd to start a wave.
 
 > [!TIP]
 > The code on screen is the code that does the work. Press **Copy code** and you get a small page that paints the same picture without the stadium.
@@ -86,8 +86,9 @@ Then open `index.html`. There is nothing to install.
 src/plan.js      picture to program
 src/stand.js     the stadium
 src/app.js       the terminal, uploads and controls
-src/art.js       the seven pictures that move
-src/scenes.js    the still ones
+src/daily.js     a new picture for every date
+src/art.js       drawing tools, and seven handmade pictures that move
+src/scenes.js    the handmade still ones
 src/music.js     the tunes, and finding a song's cover
 src/page.html    layout and type
 build.mjs        puts it all in one file

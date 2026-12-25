@@ -1,4 +1,4 @@
-/* ---------- A week of moving pixel pictures, 96 x 60, drawn by code ---------- */
+/* ---------- Pixel drawing tools, and seven handmade moving pictures, 96 x 60 ---------- */
 const PW = 96, PH = 60; let B = new Uint32Array(PW * PH);
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const P = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < PW && y < PH) B[y * PW + x] = c; };
@@ -90,7 +90,5 @@ const DAYS = [
     for (let i = 0; i < 60; i++) { const v = 45 + rn(i) * 30, ry = (rn(i + 60) * 60 + t * v) % 62, rx = rn(i + 120) * 104 - ry * .12; P(rx, ry, 0x9fb4e8); P(rx, ry - 1, 0x6f83c4); if (ry > 56 && i % 3 === 0) { P(rx - 1, 55, 0xcfe0ff); P(rx + 1, 55, 0xcfe0ff); } }
   } },
 ];
-const frames = new Map(); // one shared picture per day and tick
-const frameOf = (d, t) => { const k = floor(t * 12), c = frames.get(d); if (c && c.k === k) return c.b; B = new Uint32Array(PW * PH); DAYS[d].draw(k / 12 + 1.4); frames.set(d, { k, b: B }); return B; };
-const cssMap = new Map(), css = c => { let s = cssMap.get(c); if (!s) { if (cssMap.size > 20000) cssMap.clear(); cssMap.set(c, s = '#' + c.toString(16).padStart(6, '0')); } return s; };
-const thumb = (d, x0 = 0, w = PW) => { const c = document.createElement('canvas'); c.width = w; c.height = PH; const x = c.getContext('2d'), i = x.createImageData(w, PH), b = frameOf(d, [2.1, 0, .1, 1.8, 0, 0, 0][d]); for (let y = 0; y < PH; y++) for (let q = 0; q < w; q++) { const v = b[y * PW + q + x0], o = (y * w + q) * 4; i.data[o] = v >> 16; i.data[o + 1] = v >> 8 & 255; i.data[o + 2] = v & 255; i.data[o + 3] = 255; } x.putImageData(i, 0, 0); frames.delete(d); return c; };
+const frames = new Map(); // keep the last frame of each picture on show
+const frameOf = (pic, t) => { const k = floor(t * 12), c = frames.get(pic); if (c && c.k === k) return c.b; if (frames.size > 48) frames.clear(); B = new Uint32Array(PW * PH); pic.draw(k / 12); frames.set(pic, { k, b: B }); return B; };
