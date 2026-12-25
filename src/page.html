@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tifo</title>
+<meta name="description" content="A football crowd holds up coloured cards to build a picture while the code it follows types itself out. Put up your own picture or song.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Fonts, all SIL Open Font License 1.1 (openfontlicense.org): Protest Strike, Copyright 2020 The Protest Project Authors. Familjen Grotesk, Copyright 2021 The Familjen Grotesk Project Authors. Commit Mono, by Eigil Nikolajsen. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffce4a' d='M0 0h4v1H0zM1 1h1v3H1z'/%3E%3Cpath fill='%23ff5d8f' d='M2 1h1v3H2z'/%3E%3Cpath fill='%23131c24' d='M0 1h1v3H0zM3 1h1v3H3z'/%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root { color-scheme: dark; --acc: #ffce4a; --on: #0b1016; --night: #070c12; --panel: #0b1118; --ink: #eef3f2; --dim: #9aa9ad; --line: #22303a; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; } html, body { height: 100%; margin: 0; } body { background: var(--night); color: var(--ink); font: 500 16px/1.35 "Familjen Grotesk", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#app { height: 100vh; height: 100dvh; min-height: 560px; display: grid; grid-template: "s t" minmax(0, 1fr) "b t" auto / minmax(0, 1fr) clamp(320px, 31vw, 470px); overflow: hidden; }
+#stand { grid-area: s; position: relative; overflow: hidden; cursor: pointer; } #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#board { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #05080c; border: 4px solid #26343f; border-top: 0; padding: 12px 26px 0; min-width: min(380px, 80%); max-width: 90%; text-align: center; } h1 { margin: 0; font: 400 clamp(32px, 3.5vw, 54px)/1 "Protest Strike", "Familjen Grotesk", sans-serif; letter-spacing: .005em; text-wrap: balance; color: var(--acc); overflow-wrap: anywhere; } #by { margin: 5px 0 11px; color: var(--ink); font-size: 16px; } #track { height: 6px; margin: 0 -26px; background: #16202a; } #bar { height: 100%; width: 0; background: var(--acc); }
+#holdRow { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 8px; }
+button, .file, input[type=text] { font: inherit; font-weight: 600; color: var(--ink); background: #18232d; border: 0; min-height: 44px; padding: 8px 14px; cursor: pointer; white-space: nowrap; --n: 4px; clip-path: polygon(var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n)); }
+button:hover, .file:hover { background: #243441; } button[aria-pressed=true], .main { background: var(--acc) !important; color: var(--on); } .main { font: 400 20px/1.2 "Protest Strike", sans-serif; padding: 8px 18px; } .file { display: inline-flex; align-items: center; position: relative; } .file input { position: absolute; opacity: 0; inset: 0; width: 100%; cursor: pointer; font-size: 0; } input[type=text] { cursor: text; font-size: 16px; font-weight: 500; } input::placeholder { color: #8b9aa0; }
+:focus-visible, .file:focus-within { outline: 3px solid var(--acc); outline-offset: -3px; }
+#term { grid-area: t; display: flex; flex-direction: column; background: var(--panel); border-left: 4px solid var(--line); } #top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-bottom: 2px solid var(--line); } #top strong { flex: 1; font: 400 24px/1 "Protest Strike", sans-serif; color: var(--acc); }
+#code { flex: 1; overflow: auto; padding: 14px 18px; font: 400 13.5px/1.62 "Commit Mono", ui-monospace, monospace; font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #2b3b47 transparent; } #code div { padding-left: 2ch; text-indent: -2ch; min-height: 1.6em; } #code i { font-style: normal; } #code b { font-weight: 400; padding: 1px 2px; text-indent: 0; } .cm { color: #84979c; } .kw, .fn { color: var(--acc); } .nu { color: #fff; } .dim { color: #66777d; } #code div:last-child::after { content: ""; display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: var(--acc); margin-left: 2px; }
+#ctl { display: flex; gap: 8px; padding: 10px 12px; border-top: 2px solid var(--line); } #ctl button { flex: 1; padding: 8px 6px; }
+#dock { grid-area: b; display: flex; gap: 10px 24px; justify-content: space-between; align-items: flex-end; padding: 12px 16px 12px; background: var(--night); border-top: 4px solid var(--line); } #give { display: grid; gap: 8px; } .row { display: flex; flex-wrap: wrap; gap: 8px; } #linkForm { display: flex; gap: 8px; } #url { width: 210px; } #credit, #note { margin: 0; font-size: 15px; line-height: 1.4; color: var(--dim); } #note { color: var(--acc); } #note:empty { display: none; }
+#days { display: flex; gap: 6px; } #days button { padding: 5px 5px 4px; width: 74px; height: auto; background: #131c24; font-size: 14px; line-height: 1.2; } #days canvas { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; image-rendering: pixelated; margin-bottom: 3px; } #days [aria-current=true] { background: var(--acc); color: var(--on); }
+#drop { display: none; position: fixed; inset: 0; z-index: 5; background: #070c12e6; place-items: center; font: 400 clamp(36px, 6vw, 84px)/1 "Protest Strike", sans-serif; color: var(--acc); pointer-events: none; } .drag #drop { display: grid; }
+@media (max-width: 1640px) and (min-width: 761px) { #days { gap: 4px; } #days button { width: 68px; } #days button:nth-child(n+6) { display: none; } } @media (max-width: 1400px) and (min-width: 761px) { #days button:nth-child(n+4) { display: none; } } @media (max-width: 1180px) and (min-width: 761px) { #give { flex: 1; } #days button:nth-child(n+3) { display: none; } }
+@media (max-width: 760px) { #app { height: auto; min-height: 100dvh; display: block; } #stand { height: 50vh; height: 50svh; min-height: 330px; } #board { padding: 9px 16px 0; min-width: 70%; } #track { margin: 0 -16px; } h1 { font-size: clamp(30px, 9vw, 40px); } #by { font-size: 15px; margin: 3px 0 9px; } #term { border: 0; border-top: 4px solid var(--line); height: 38vh; height: 38svh; min-height: 270px; } #top { padding: 6px 10px 6px 14px; } #code { font-size: 13px; padding: 10px 14px; } #ctl { padding: 8px 10px; } #dock { padding: 14px; flex-wrap: wrap; } #give, #linkForm, #days { width: 100%; } #url { flex: 1; width: 0; } .row .main { flex: 1 1 100%; justify-content: center; } .row > * { flex: 1; justify-content: center; } #days { overflow-x: auto; } #days button { flex: 0 0 74px; } }
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="stand" aria-label="The stand">
+    <canvas id="gl" role="img" aria-label="A football crowd holding up coloured cards that form a picture"></canvas>
+    <div id="board"><h1 id="title">Tifo</h1><p id="by"></p><div id="track"><div id="bar"></div></div></div>
+    <div id="holdRow"><button id="keep" type="button" hidden>Keep it up</button><button id="undo" type="button" hidden>Back to today&#8217;s</button></div>
+  </section>
+  <section id="term" aria-label="The code">
+    <div id="top"><strong>tifo.js</strong><button id="copy" type="button">Copy code</button></div>
+    <div id="code" tabindex="0"></div>
+    <div id="ctl"><button id="play" type="button">Pause</button><button id="fast" type="button" aria-pressed="false">4x speed</button><button id="skip" type="button">Finish</button></div>
+  </section>
+  <section id="dock">
+    <div id="give">
+      <div class="row"><label class="file main">Put up a picture<input id="file" type="file" accept="image/*"></label><label class="file">Your song<input id="song" type="file" accept="audio/*,.mp3,.m4a,.flac"></label><button id="music" type="button" aria-pressed="false">Play music</button><button id="tune" type="button">Next tune</button></div>
+      <form id="linkForm"><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="or a picture link" aria-label="Link to a picture"><button type="submit">Use link</button></form>
+      <p id="note" role="status"></p><p id="credit"></p>
+    </div>
+    <div id="days" role="group" aria-label="Today and the days before"></div>
+  </section>
+</main>
+<div id="drop">Drop it on the crowd</div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
